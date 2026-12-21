@@ -232,7 +232,7 @@ async function coachTurn(){
   busy=true; renderAll();
   ctl=new AbortController();
   try{
-    const r=await sample.json(coachPrompt(),{modelTier:"default",effort:"low",cache:false,signal:ctl.signal});
+    const r=await sample.json(coachPrompt(),{model:MODELS.interview,modelTier:"default",effort:"low",cache:false,signal:ctl.signal});
     if(!r||typeof r.reply!=="string")throw{code:"invalid_json"};
     const ch=r.changes&&typeof r.changes==="object"&&!Array.isArray(r.changes)?r.changes:{};
     Object.entries(ch).forEach(([k,v])=>{
@@ -308,7 +308,7 @@ ${JSON.stringify(state.spec)}
 Section status:
 ${statusList()}${topics.filter(t=>!BUILTIN.has(t.id)).map(t=>`\nExtra topic "${t.label}" is stored in notes["${t.id}"].`).join("")}`;
   try{
-    const {text,truncated}=await sample(p,{modelTier:"default",cache:false,signal:ctl.signal,onText:({text})=>{$("out").textContent=text}});
+    const {text,truncated}=await sample(p,{model:MODELS.interview,modelTier:"default",cache:false,signal:ctl.signal,onText:({text})=>{$("out").textContent=text}});
     state.prompt=text+(truncated?"\n\n[The prompt was cut short. Generate again.]":""); persist();
   }catch(e){
     const c=e&&e.code;
@@ -376,7 +376,9 @@ Rules:
 Build prompt:
 ${state.prompt}`;
   try{
-    const {text,truncated}=await sample(p,{modelTier:"complex",cache:false,signal:buildCtl.signal,onText:({text})=>{const c=$("siteCode");c.textContent=text;c.scrollTop=c.scrollHeight}});
+    const res=await sample(p,{model:MODELS.build,modelTier:"complex",cache:false,signal:buildCtl.signal,onText:({text})=>{const c=$("siteCode");c.textContent=text;c.scrollTop=c.scrollHeight}});
+    const {text,truncated}=res;
+    console.info("PromptCoach build answered by:",res.modelApplied||("fallback tier "+res.modelTierApplied));
     state.site=cleanHtml(text); state.siteFor=state.prompt; persist();
     $("siteStatus").textContent=truncated?"The website was cut short, so parts may be missing. Tap Build again to try again.":"Here is your website. Click around to try it.";
   }catch(e){

@@ -20,3 +20,5 @@ The adaptive AI interview uses Claude's artifact runtime (`claude.use("sample")`
 exists when the page runs as an artifact on claude.ai. Opened locally, PromptCoach
 automatically falls back to asking the guide questions in order and builds the prompt from
 a template.
+
+The full version with AI runs as an artifact on claude.ai and is shown in the video demo.
